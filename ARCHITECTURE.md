@@ -168,7 +168,7 @@ savings = income − expense
 
 
 
-## Design choices (interview talking points)
+## Design choices 
 
 1. **Monthly totals on the backend** — same numbers for dashboard and AI; one place to change rules.
 2. **JWT over sessions** — simple for SPA + separate API host.
@@ -178,7 +178,7 @@ savings = income − expense
 
 
 
-## Main routes (quick reference)
+## Main routes
 
 
 | Method | Path                        | Auth | Purpose            |
