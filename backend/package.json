@@ -10,6 +10,9 @@
   "scripts": {
     "start": "node --use-system-ca server.js",
     "dev": "node --use-system-ca --watch server.js",
+    "build": "prisma generate",
+    "postinstall": "prisma generate",
+    "release": "prisma migrate deploy",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",

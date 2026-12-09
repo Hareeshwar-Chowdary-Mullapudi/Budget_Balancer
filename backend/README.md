@@ -26,23 +26,42 @@ CREATE DATABASE budget_wise;
 cd backend
 npm install
 cp .env.example .env
-# edit DATABASE_URL and JWT_SECRET
-npx prisma db push
+# edit DATABASE_URL, DIRECT_URL, and JWT_SECRET
+npx prisma migrate deploy
 npm run dev
 ```
 
 API: **http://localhost:5000**  
 Health: `GET /api/health` → `{ "status": "ok", "database": "postgresql" }`
 
-### `DATABASE_URL` examples
+### Database URLs
 
 ```env
-# Local
+# Local — both can be the same
 DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@127.0.0.1:5432/budget_wise?schema=public
+DIRECT_URL=postgresql://postgres:YOUR_PASSWORD@127.0.0.1:5432/budget_wise?schema=public
 
-# Neon / Supabase-style
-DATABASE_URL=postgresql://user:pass@host/dbname?sslmode=require
+# Supabase — pooler for the app, direct host for migrations
+DATABASE_URL=postgresql://postgres.PROJECT:PASSWORD@aws-0-REGION.pooler.supabase.com:6543/postgres?pgbouncer=true
+DIRECT_URL=postgresql://postgres:PASSWORD@db.PROJECT.supabase.co:5432/postgres
 ```
+
+`DIRECT_URL` must be the **direct** Postgres host (`db.*.supabase.co:5432`), not the pooler (`:6543`). Migrations hang or fail on PgBouncer.
+
+### Deploy on Render
+
+- **Root Directory:** `backend`
+- **Build Command:** `npm ci --include=dev && npm run build`
+- **Start Command:** `npm start`
+- Set env vars (all required): `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `CLIENT_ORIGIN` (+ optional `GROQ_API_KEY`)
+
+Do **not** run `prisma migrate deploy` in the Render build — the transaction pooler (`:6543`) hangs on DDL. Schema is already applied; use `npm run release` locally with `DIRECT_URL` when you add migrations.
+
+`DIRECT_URL` must be the **direct** host:
+
+`postgresql://postgres:PASSWORD@db.<project-ref>.supabase.co:5432/postgres`
+
+not `*.pooler.supabase.com`.
 
 ## Scripts
 
@@ -50,8 +69,9 @@ DATABASE_URL=postgresql://user:pass@host/dbname?sslmode=require
 | ------- | ------- |
 | `npm run dev` | Start API with watch + `--use-system-ca` |
 | `npm start` | Production start |
-| `npm run db:push` | Sync Prisma schema to DB (no migration files) |
-| `npm run db:migrate` | Create/apply named migrations |
+| `npm run build` | `prisma generate` + `migrate deploy` (Render) |
+| `npm run db:push` | Sync schema without migration files |
+| `npm run db:migrate` | Create/apply named migrations (local) |
 | `npm run db:studio` | Open Prisma Studio GUI |
 
 ## API

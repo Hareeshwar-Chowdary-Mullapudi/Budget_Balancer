@@ -37,14 +37,15 @@ budgetWise/
 ```bash
 cd backend
 npm install
-cp .env.example .env    # edit DATABASE_URL and JWT_SECRET
-npx prisma db push
+cp .env.example .env    # edit DATABASE_URL, DIRECT_URL, JWT_SECRET
+npx prisma migrate deploy
 npm run dev             # http://localhost:5000
 ```
 
 | Variable | Description |
 | -------- | ----------- |
-| `DATABASE_URL` | PostgreSQL connection string |
+| `DATABASE_URL` | PostgreSQL URL (app; Supabase pooler OK) |
+| `DIRECT_URL` | Direct Postgres URL for migrations (not the pooler) |
 | `JWT_SECRET` | Secret for signing JWTs (required in production) |
 | `CLIENT_ORIGIN` | Frontend URL for CORS (comma-separated if multiple) |
 | `GROQ_API_KEY` | Groq API key for AI chat (optional) |
@@ -63,7 +64,7 @@ Vite proxies `/api` to `http://localhost:5000` when `VITE_API_URL` is empty.
 
 ## Production
 
-**Backend:** Set `NODE_ENV=production`, `DATABASE_URL`, `JWT_SECRET`, `CLIENT_ORIGIN`, and `GROQ_API_KEY`. Start with `npm start`.
+**Backend (e.g. Render):** Root `backend`, build `npm ci --include=dev && npm run build`, start `npm start`. Set `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `CLIENT_ORIGIN`, and `GROQ_API_KEY`. On Supabase, use the pooler for `DATABASE_URL` and `db.<project>.supabase.co:5432` for `DIRECT_URL`.
 
 **Frontend:** Set `VITE_API_URL` to your deployed API origin (no `/api` suffix). Build with `npm run build` and deploy `dist/`.
 

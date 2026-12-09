@@ -6,8 +6,10 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  // Direct (non-pooler) URL for migrate deploy — required on Supabase/PgBouncer
+  directUrl = env("DIRECT_URL")
 }
 
 model User {
