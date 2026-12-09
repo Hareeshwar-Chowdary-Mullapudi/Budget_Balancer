@@ -1,5 +1,5 @@
 /**
- * lib/serialize.js — Shape DB rows like the old Mongo API responses.
+ * lib/serialize.js — Shape Prisma rows for API responses.
  * Frontend expects id/_id, user fields without password, amount as number.
  */
 

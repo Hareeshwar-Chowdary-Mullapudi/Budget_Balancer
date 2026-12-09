@@ -6,7 +6,7 @@ A full-stack budget tracker. Sign up, log income and expenses, see **monthly** t
 
 - **Frontend:** React 19 + Vite + React Router
 - **Backend:** Node.js + Express 5 REST API
-- **Database:** MongoDB (Mongoose)
+- **Database:** PostgreSQL (Prisma)
 - **Auth:** Email/password (bcrypt + JWT)
 - **AI:** Groq (optional)
 
@@ -21,22 +21,14 @@ A full-stack budget tracker. Sign up, log income and expenses, see **monthly** t
 
 ```
 budgetWise/
-├── backend/           # Express API
-│   ├── models/        # User, Transaction
-│   ├── routes/        # auth, transactions, advice
-│   ├── services/      # AI chat (Groq)
-│   └── utils/         # summary, validation
-└── my-react-app/      # React SPA
-    └── src/
-        ├── pages/     # Home, Login, Signup, Dashboard, history pages
-        ├── components/
-        └── hooks/
+├── backend/         # Express API + PostgreSQL (Prisma)
+└── my-react-app/    # React SPA
 ```
 
 ## Prerequisites
 
 - Node.js 18+
-- MongoDB (local or Atlas)
+- PostgreSQL (local or cloud: Supabase, Neon, Railway, etc.)
 
 ## Setup & run
 
@@ -45,13 +37,14 @@ budgetWise/
 ```bash
 cd backend
 npm install
-cp .env.example .env    # edit JWT_SECRET and MONGO_URI
+cp .env.example .env    # edit DATABASE_URL and JWT_SECRET
+npx prisma db push
 npm run dev             # http://localhost:5000
 ```
 
 | Variable | Description |
 | -------- | ----------- |
-| `MONGO_URI` | MongoDB connection string |
+| `DATABASE_URL` | PostgreSQL connection string |
 | `JWT_SECRET` | Secret for signing JWTs (required in production) |
 | `CLIENT_ORIGIN` | Frontend URL for CORS (comma-separated if multiple) |
 | `GROQ_API_KEY` | Groq API key for AI chat (optional) |
@@ -70,7 +63,7 @@ Vite proxies `/api` to `http://localhost:5000` when `VITE_API_URL` is empty.
 
 ## Production
 
-**Backend:** Set `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET`, `CLIENT_ORIGIN`, and `GROQ_API_KEY`. Start with `npm start`.
+**Backend:** Set `NODE_ENV=production`, `DATABASE_URL`, `JWT_SECRET`, `CLIENT_ORIGIN`, and `GROQ_API_KEY`. Start with `npm start`.
 
 **Frontend:** Set `VITE_API_URL` to your deployed API origin (no `/api` suffix). Build with `npm run build` and deploy `dist/`.
 

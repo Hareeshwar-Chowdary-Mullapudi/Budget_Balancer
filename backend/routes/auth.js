@@ -1,6 +1,12 @@
+/**
+ * routes/auth.js — Signup / login / me using PostgreSQL (Prisma).
+ * Auth routes: signup, login, and current user.
+ */
 import { Router } from 'express'
 import jwt from 'jsonwebtoken'
-import User from '../models/User.js'
+import bcrypt from 'bcryptjs'
+import { prisma } from '../lib/prisma.js'
+import { toPublicUser } from '../lib/serialize.js'
 import auth from '../middleware/auth.js'
 import { isValidEmail, normalizeEmail } from '../utils/validate.js'
 
@@ -26,14 +32,24 @@ router.post('/signup', async (req, res, next) => {
     }
 
     const normalized = normalizeEmail(email)
-    if (await User.findOne({ email: normalized })) {
+    const existing = await prisma.user.findUnique({ where: { email: normalized } })
+    if (existing) {
       return res.status(409).json({ message: 'An account with this email already exists' })
     }
 
-    const user = await User.create({ name: name.trim(), email: normalized, password })
-    res.status(201).json({ token: signToken(user.id), user })
+    const hashed = await bcrypt.hash(password, await bcrypt.genSalt(10))
+    const user = await prisma.user.create({
+      data: {
+        name: name.trim(),
+        email: normalized,
+        password: hashed,
+      },
+    })
+
+    res.status(201).json({ token: signToken(user.id), user: toPublicUser(user) })
   } catch (err) {
-    if (err.code === 11000) {
+    // Prisma unique constraint
+    if (err.code === 'P2002') {
       return res.status(409).json({ message: 'An account with this email already exists' })
     }
     next(err)
@@ -47,12 +63,14 @@ router.post('/login', async (req, res, next) => {
       return res.status(400).json({ message: 'Email and password are required' })
     }
 
-    const user = await User.findOne({ email: normalizeEmail(email) })
-    if (!user || !(await user.comparePassword(password))) {
+    const user = await prisma.user.findUnique({
+      where: { email: normalizeEmail(email) },
+    })
+    if (!user || !(await bcrypt.compare(password, user.password))) {
       return res.status(401).json({ message: 'Invalid credentials' })
     }
 
-    res.json({ token: signToken(user.id), user })
+    res.json({ token: signToken(user.id), user: toPublicUser(user) })
   } catch (err) {
     next(err)
   }
@@ -60,9 +78,9 @@ router.post('/login', async (req, res, next) => {
 
 router.get('/me', auth, async (req, res, next) => {
   try {
-    const user = await User.findById(req.userId)
+    const user = await prisma.user.findUnique({ where: { id: req.userId } })
     if (!user) return res.status(404).json({ message: 'User not found' })
-    res.json({ user })
+    res.json({ user: toPublicUser(user) })
   } catch (err) {
     next(err)
   }

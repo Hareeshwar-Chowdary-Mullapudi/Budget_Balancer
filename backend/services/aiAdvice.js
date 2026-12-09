@@ -1,3 +1,7 @@
+/**
+ * services/aiAdvice.js — Groq chat with monthly budget context.
+ * Groq-backed budget coach using monthly summary context.
+ */
 const MAX_REPLY_WORDS = 500
 const MAX_OUTPUT_TOKENS = 1024
 

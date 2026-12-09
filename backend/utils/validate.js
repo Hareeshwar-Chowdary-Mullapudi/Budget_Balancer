@@ -1,3 +1,6 @@
+/**
+ * utils/validate.js — Shared email helpers for auth routes.
+ */
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function normalizeEmail(email) {

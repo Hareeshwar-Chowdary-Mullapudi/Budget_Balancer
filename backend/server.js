@@ -1,7 +1,10 @@
+/**
+ * server.js — BudgetWise API entry (PostgreSQL + Prisma).
+ */
 import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
-import mongoose from 'mongoose'
+import { prisma } from './lib/prisma.js'
 
 import authRoutes from './routes/auth.js'
 import transactionRoutes from './routes/transactions.js'
@@ -22,9 +25,13 @@ if (allowedOrigins?.length) {
 }
 app.use(express.json())
 
-app.get('/api/health', (req, res) => {
-  const dbOk = mongoose.connection.readyState === 1
-  res.status(dbOk ? 200 : 503).json({ status: dbOk ? 'ok' : 'degraded' })
+app.get('/api/health', async (req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`
+    res.json({ status: 'ok', database: 'postgresql' })
+  } catch {
+    res.status(503).json({ status: 'degraded', database: 'postgresql' })
+  }
 })
 
 app.use('/api/auth', authRoutes)
@@ -37,18 +44,19 @@ app.use((err, req, res, next) => {
 })
 
 const PORT = process.env.PORT || 5000
-const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/budget_wise'
 
-app.listen(PORT, () => {
-  console.log(`API running on port ${PORT}`)
+app.listen(PORT, async () => {
+  console.log(`API (PostgreSQL) running on port ${PORT}`)
   if (process.env.GROQ_API_KEY) {
     console.log('Groq AI: configured')
   } else {
     console.log('Groq AI: GROQ_API_KEY missing in .env')
   }
-})
 
-mongoose
-  .connect(MONGO_URI)
-  .then(() => console.log('Connected to MongoDB'))
-  .catch((err) => console.error('Failed to connect to MongoDB:', err.message))
+  try {
+    await prisma.$connect()
+    console.log('Connected to PostgreSQL')
+  } catch (err) {
+    console.error('Failed to connect to PostgreSQL:', err.message)
+  }
+})

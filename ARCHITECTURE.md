@@ -9,7 +9,7 @@ Interview-friendly overview of how the app is structured and how a request flows
 | -------- | -------------------------------------- |
 | Frontend | React 19 + Vite + React Router         |
 | Backend  | Node.js + Express 5                    |
-| Database | MongoDB (Mongoose)                     |
+| Database | PostgreSQL (Prisma)                    |
 | Auth     | JWT (Bearer) + bcrypt password hashing |
 | AI       | Groq chat API (server-side)            |
 
@@ -38,9 +38,8 @@ Interview-friendly overview of how the app is structured and how a request flows
 └───────┬──────────┬──────────┘
         │          │
         ▼          ▼
-   MongoDB      Groq
-   (users +     (AI chat)
-    transactions)
+   PostgreSQL   Groq
+   (Prisma)     (AI chat)
 ```
 
 
@@ -52,11 +51,12 @@ budgetWise/
 ├── README.md
 ├── ARCHITECTURE.md          ← this file
 ├── backend/
-│   ├── server.js            # Express entry, CORS, routes, Mongo connect
+│   ├── server.js            # Express entry, CORS, routes, Prisma connect
+│   ├── prisma/schema.prisma # users + transactions
+│   ├── lib/
+│   │   ├── prisma.js        # Prisma client
+│   │   └── serialize.js     # API response shaping
 │   ├── middleware/auth.js   # JWT verify → req.userId
-│   ├── models/
-│   │   ├── User.js          # account + hashed password
-│   │   └── Transaction.js   # income/expense per user
 │   ├── routes/
 │   │   ├── auth.js          # signup, login, me
 │   │   ├── transactions.js  # list / add / delete (auth required)
@@ -110,7 +110,7 @@ budgetWise/
 ### 3. Add a transaction
 
 1. `TransactionForm` → `POST /api/transactions`.
-2. Backend validates type/amount and saves with `user: req.userId`.
+2. Backend validates type/amount and saves with `userId: req.userId`.
 3. Frontend `refresh()` reloads list + monthly summary.
 
 
@@ -128,10 +128,10 @@ budgetWise/
 
 ```
 User
-  name, email, password (hashed)
+  id (UUID), name, email, password (hashed)
 
 Transaction
-  user → User
+  id (UUID), userId → User
   type: "income" | "expense"
   amount, category, description, date
 ```
@@ -158,14 +158,13 @@ savings = income − expense
 ## Environments
 
 
-| Setting  | Local                                         | Production                          |
-| -------- | --------------------------------------------- | ----------------------------------- |
-| Frontend | Vite `:5173`, empty `VITE_API_URL` (proxy)    | Vercel, `VITE_API_URL` = API origin |
-| Backend  | `npm run dev` (`--use-system-ca`)             | Render `npm start`                  |
-| MongoDB  | `127.0.0.1` or Atlas                          | Atlas                               |
-| CORS     | `CLIENT_ORIGIN=http://localhost:5173,...`     | Frontend URL(s)                     |
-| AI       | `GROQ_API_KEY` in backend `.env`              | Same on host env                    |
-
+| Setting     | Local                                         | Production                          |
+| ----------- | --------------------------------------------- | ----------------------------------- |
+| Frontend    | Vite `:5173`, empty `VITE_API_URL` (proxy)    | Vercel, `VITE_API_URL` = API origin |
+| Backend     | `npm run dev` (`--use-system-ca`)             | Render `npm start`                  |
+| PostgreSQL  | Local or Supabase / Neon `DATABASE_URL`       | Same cloud URL                      |
+| CORS        | `CLIENT_ORIGIN=http://localhost:5173,...`     | Frontend URL(s)                     |
+| AI          | `GROQ_API_KEY` in backend `.env`              | Same on host env                    |
 
 
 
@@ -192,5 +191,3 @@ savings = income − expense
 | POST   | `/api/transactions`         | Yes  | Add                |
 | DELETE | `/api/transactions/:id`     | Yes  | Delete             |
 | POST   | `/api/advice/chat`          | Yes  | AI reply           |
-
-

@@ -1,3 +1,7 @@
+/**
+ * middleware/auth.js — Protects private API routes.
+ * Verifies JWT and sets req.userId for PostgreSQL queries.
+ */
 import jwt from 'jsonwebtoken'
 
 export default function auth(req, res, next) {

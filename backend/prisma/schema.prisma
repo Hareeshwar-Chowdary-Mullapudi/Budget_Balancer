@@ -1,5 +1,5 @@
 // Prisma schema for BudgetWise (PostgreSQL).
-// Replaces MongoDB User + Transaction models with relational tables.
+// PostgreSQL models for users and transactions.
 
 generator client {
   provider = "prisma-client-js"

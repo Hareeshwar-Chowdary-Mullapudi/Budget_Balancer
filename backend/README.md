@@ -1,21 +1,20 @@
-# BudgetWise API — PostgreSQL edition
+# BudgetWise API
 
-Drop-in replacement for `backend/` (MongoDB). Same REST routes and response shape,
-so `my-react-app` needs **no frontend changes** — just run this server instead.
+Express REST API backed by **PostgreSQL** (Prisma). Same routes the React app expects.
 
 ## Stack
 
 - Express 5
-- **PostgreSQL** via **Prisma**
-- JWT + bcrypt (same as Mongo backend)
+- PostgreSQL via Prisma
+- JWT + bcrypt
 - Groq AI chat (optional)
 
 ## Prerequisites
 
 1. Node.js 18+
-2. PostgreSQL running locally (or a cloud URL like Neon / Supabase / Railway)
+2. PostgreSQL (local or cloud URL like Neon / Supabase / Railway)
 
-Create an empty database, e.g.:
+Create an empty database locally if needed:
 
 ```sql
 CREATE DATABASE budget_wise;
@@ -24,7 +23,7 @@ CREATE DATABASE budget_wise;
 ## Setup
 
 ```bash
-cd backend-postgres
+cd backend
 npm install
 cp .env.example .env
 # edit DATABASE_URL and JWT_SECRET
@@ -55,7 +54,7 @@ DATABASE_URL=postgresql://user:pass@host/dbname?sslmode=require
 | `npm run db:migrate` | Create/apply named migrations |
 | `npm run db:studio` | Open Prisma Studio GUI |
 
-## API (same as Mongo backend)
+## API
 
 | Method | Path | Auth |
 | ------ | ---- | ---- |
@@ -67,13 +66,6 @@ DATABASE_URL=postgresql://user:pass@host/dbname?sslmode=require
 | POST | `/api/transactions` | Yes |
 | DELETE | `/api/transactions/:id` | Yes |
 | POST | `/api/advice/chat` | Yes |
-
-## Switch from Mongo
-
-1. Stop `backend/` (Mongo).
-2. Start `backend-postgres/` on port **5000**.
-3. Keep frontend `VITE_API_URL` empty (Vite still proxies `/api` → `:5000`).
-4. Sign up again — this is a **new empty database** (data is not auto-migrated from Mongo).
 
 ## Schema
 

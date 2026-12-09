@@ -1,3 +1,8 @@
+/**
+ * utils/summary.js — Monthly income / expense / savings from transactions.
+ * Builds monthly income / expense / savings totals.
+ */
+
 function isSameMonth(date, referenceDate) {
   const d = new Date(date)
   return (
@@ -6,15 +11,19 @@ function isSameMonth(date, referenceDate) {
   )
 }
 
+/**
+ * @param {Array<{ type: string, amount: number, date: Date|string }>} transactions
+ * @param {Date} [referenceDate]
+ */
 export function buildSummary(transactions, referenceDate = new Date()) {
   const monthTx = transactions.filter((t) => isSameMonth(t.date, referenceDate))
 
   const income = monthTx
     .filter((t) => t.type === 'income')
-    .reduce((sum, t) => sum + t.amount, 0)
+    .reduce((sum, t) => sum + Number(t.amount), 0)
   const expense = monthTx
     .filter((t) => t.type === 'expense')
-    .reduce((sum, t) => sum + t.amount, 0)
+    .reduce((sum, t) => sum + Number(t.amount), 0)
 
   return {
     income,
