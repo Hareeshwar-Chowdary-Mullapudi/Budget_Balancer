@@ -51,17 +51,22 @@ DIRECT_URL=postgresql://postgres:PASSWORD@db.PROJECT.supabase.co:5432/postgres
 ### Deploy on Render
 
 - **Root Directory:** `backend`
-- **Build Command:** `npm ci --include=dev && npm run build`
+- **Build Command:** `npm ci --include=dev && npm run build`  
+  (**Important:** remove any `prisma migrate deploy` from the dashboard — that override is what fails the build.)
 - **Start Command:** `npm start`
-- Set env vars (all required): `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `CLIENT_ORIGIN` (+ optional `GROQ_API_KEY`)
+- Env vars: `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `CLIENT_ORIGIN` (+ optional `GROQ_API_KEY`)
 
-Do **not** run `prisma migrate deploy` in the Render build — the transaction pooler (`:6543`) hangs on DDL. Schema is already applied; use `npm run release` locally with `DIRECT_URL` when you add migrations.
+**Why migrate fails on Render**
+- `db.<ref>.supabase.co:5432` is often IPv6-only → Render gets `P1001 Can't reach database server`
+- Pooler `:6543` is IPv4 but hangs / breaks Prisma DDL
 
-`DIRECT_URL` must be the **direct** host:
+Schema is already on Supabase. Do not migrate during build. For future schema changes, run `npm run release` from your machine (or use Supabase’s session-mode pooler URI as `DIRECT_URL` only if it works for you).
 
-`postgresql://postgres:PASSWORD@db.<project-ref>.supabase.co:5432/postgres`
-
-not `*.pooler.supabase.com`.
+Suggested env on Render:
+```text
+DATABASE_URL = transaction pooler :6543  (postgres.PROJECT:...@...pooler.supabase.com:6543/postgres?pgbouncer=true)
+DIRECT_URL   = same as DATABASE_URL for runtime (Prisma requires the env var; migrations are not run on Render)
+```
 
 ## Scripts
 

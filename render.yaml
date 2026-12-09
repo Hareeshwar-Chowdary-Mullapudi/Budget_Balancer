@@ -1,0 +1,23 @@
+# Optional Blueprint — or set these manually in the Render dashboard.
+# Build must NOT run prisma migrate deploy (Supabase direct :5432 is often
+# unreachable from Render; the :6543 pooler hangs on DDL).
+services:
+  - type: web
+    name: budgetwise-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
