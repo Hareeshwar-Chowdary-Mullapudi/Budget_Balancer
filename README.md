@@ -85,6 +85,6 @@ Protected routes need `Authorization: Bearer <token>`.
 
 ## Security
 
-- **Never commit `.env` files** — they are gitignored
-- Use `.env.example` as a template only
-- Rotate API keys if they were ever shared or committed
+- **Never commit `.env` files** — they are gitignored.
+- Use `.env.example` as a template only.
+- Rotate API keys if they were ever shared or committed.
